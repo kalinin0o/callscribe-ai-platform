@@ -20,9 +20,22 @@ services:
     build: ./backend
     volumes:
       - file_storage:/app/storage
+      - audio_storage:/app/audio_storage
       - ./knowledge_storage:/app/knowledge_storage
       - ./evaluation_reports:/app/evaluation_reports
     environment: &backend_environment
+      TRANSCRIPTION_STORAGE_ROOT: /app/audio_storage
+      ASR_MODEL_CACHE: /app/model_cache/whisper
+      ASR_MODEL: ${ASR_MODEL:-base}
+      ASR_LANGUAGE: ${ASR_LANGUAGE:-ru}
+      ASR_CPU_THREADS: ${ASR_CPU_THREADS:-4}
+      ASR_TIMEOUT_SECONDS: ${ASR_TIMEOUT_SECONDS:-1800}
+      ASR_MAX_ATTEMPTS: ${ASR_MAX_ATTEMPTS:-2}
+      ASR_MAX_ACTIVE_PER_USER: ${ASR_MAX_ACTIVE_PER_USER:-2}
+      MAX_AUDIO_UPLOAD_BYTES: ${MAX_AUDIO_UPLOAD_BYTES:-52428800}
+      MAX_AUDIO_DURATION_SECONDS: ${MAX_AUDIO_DURATION_SECONDS:-7200}
+      ASR_MAX_TEXT_CHARS: ${ASR_MAX_TEXT_CHARS:-500000}
+      ASR_MAX_SEGMENTS: ${ASR_MAX_SEGMENTS:-10000}
       LLM_PROVIDER_MOCK: ${LLM_PROVIDER_MOCK:-true}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
@@ -102,7 +115,9 @@ services:
     build: ./backend
     volumes:
       - file_storage:/app/storage
+      - audio_storage:/app/audio_storage
       - ./knowledge_storage:/app/knowledge_storage:ro
+      - asr_models:/app/model_cache/whisper
     command: ["python", "-m", "app.worker"]
     environment: *backend_environment
     restart: unless-stopped
@@ -145,3 +160,5 @@ volumes:
   file_storage:
   knowledge_storage:
   qdrant_data:
+  audio_storage:
+  asr_models:

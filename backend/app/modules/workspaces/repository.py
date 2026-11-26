@@ -36,6 +36,7 @@ class WorkspaceRepository:
         result = await self.collection.delete_one({"_id": workspace_id, "owner_id": owner_id,
             "$and": [
                 {"$or": [{"file_ids": {"$exists": False}}, {"file_ids": {"$size": 0}}]},
+                {"$or": [{"transcription_ids": {"$exists": False}}, {"transcription_ids": {"$size": 0}}]},
                 {"$or": [{"knowledge_ids": {"$exists": False}}, {"knowledge_ids": {"$size": 0}}]},
             ]})
         return result.deleted_count == 1
@@ -57,3 +58,13 @@ class WorkspaceRepository:
 
     async def release_knowledge(self, workspace_id, owner_id, knowledge_id):
         await self.collection.update_one({"_id": workspace_id, "owner_id": owner_id}, {"$pull": {"knowledge_ids": knowledge_id}})
+
+
+    async def reserve_transcription(self, workspace, owner, identifier):
+        changed = await self.collection.update_one({"_id": workspace, "owner_id": owner},
+            {"$addToSet": {"transcription_ids": identifier}, "$set": {f"transcription_reservations.{identifier}": datetime.now(UTC)}})
+        return changed.matched_count == 1
+
+    async def release_transcription(self, workspace, owner, identifier):
+        await self.collection.update_one({"_id": workspace, "owner_id": owner},
+            {"$pull": {"transcription_ids": identifier}, "$unset": {f"transcription_reservations.{identifier}": ""}})

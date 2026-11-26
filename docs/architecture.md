@@ -14,6 +14,7 @@ flowchart LR
     Proxy --> API["FastAPI<br/>Session auth + CSRF + owner scope"]
 
     subgraph Backend["Backend: модульный монолит"]
+        API --> Transcription["Transcription / audio ASR"]
         API --> Analytics["Dialogue Analytics<br/>files + analyses"]
         API --> Knowledge["AI Knowledge<br/>документы + Retrieval v2"]
         API --> RAG["LangChain RAG"]
@@ -26,12 +27,16 @@ flowchart LR
         MCP --> Knowledge
     end
 
+    Transcription --> Mongo
+    Transcription --> Files
     Analytics --> Mongo[("MongoDB<br/>сессии, метаданные, задачи, результаты")]
     Knowledge --> Mongo
     Analytics --> Files[("Оригиналы файлов<br/>volume / bind mounts")]
     Knowledge --> Files
 
     subgraph Background["Отдельный worker-процесс"]
+        WT["TranscriptionWorker"] --> ASR["faster-whisper / CPU int8 subprocess"]
+        ASR --> Cache[("Локальный кэш ASR-моделей")]
         WA["AnalysisWorker"] --> Providers["LLMProvider registry<br/>Mock / Ollama / OpenAI / Gemini"]
         WI["KnowledgeIndexWorker"] --> Extract["LlamaIndex<br/>извлечение + chunking"]
     end
@@ -175,6 +180,8 @@ capability краткоживущая, request/process-scoped; проверяю�
 | --- | --- |
 | MongoDB | Пользователи, сессии, workspaces, файлы, диалоги, analyses/results, документы и статусы индексации; named volume `mongo_data` |
 | Qdrant | Чанки, embeddings и фильтруемые метаданные; named volume `qdrant_data` |
+| Audio originals | Named volume `audio_storage`, общий для API и worker |
+| ASR models | Named volume `asr_models`, локальный кэш worker |
 | Excel originals | Named volume `file_storage`, общий для API и worker |
 | Knowledge originals | Bind `./knowledge_storage`; worker читает его read-only |
 | Evaluation reports | Bind `./evaluation_reports`; отчёты и SHA-256 bindings исключены из Git |
@@ -190,9 +197,12 @@ Langfuse выключен по умолчанию; подключение SDK о
 
 ## Границы текущей версии
 
-- Анализ начинается с Excel; Audio Transcription & Speaker Diarization — roadmap.
+- Анализ принимает Excel и готовые ASR-транскрипты; диаризация пока не реализована.
 - PDF без текстового слоя требует OCR вне текущего pipeline.
 - Внешняя OAuth-авторизация MCP и постоянная память чата отсутствуют.
 - Результаты Evals требуют проверенной разметки; они не гарантируют корректность RAG.
-- Публикация исходников не означает production-ready сетевое развёртывание;
-  [checklist безопасности](../SECURITY.md) остаётся отдельным условием подготовки.
+- Публикация исходников не означает готовность сетевого production-развёртывания.
+
+## Транскрибация
+
+TranscriptionWorker использует тот же worker-процесс и MongoDB, отдельный consumer и управляемый ASR subprocess. Аудио хранится в audio_storage, модели — в asr_models. После явного действия пользователя завершённый транскрипт материализуется в существующих files/dialogues/utterances и передаётся AnalysisService. Диаризации нет. [Запуск и API](transcription.md).

@@ -2,7 +2,7 @@ import { ApiError, request } from './client';
 
 export interface ImportedFile {
   id: string; workspace_id: string; name: string; size_bytes: number;
-  format: 'dialogues' | 'utterances' | 'infinity'; row_count: number;
+  format: 'dialogues' | 'utterances' | 'infinity' | 'transcript'; row_count: number;
   dialogue_count: number; utterance_count: number; created_at: string;
 }
 export interface Page<T> { items: T[]; total: number; offset: number; limit: number }

@@ -42,7 +42,7 @@ class FileRepository:
         return await self.files.find_one({"_id": file_id, "workspace_id": workspace_id, "status": {"$in": list(statuses)}})
 
     async def list(self, workspace_id: str, offset: int, limit: int):
-        query = {"workspace_id": workspace_id, "status": "ready"}
+        query = {"workspace_id": workspace_id, "status": "ready", "source_kind": {"$ne": "transcription"}}
         total = await self.files.count_documents(query)
         items = await self.files.find(query).sort([("created_at", -1), ("_id", -1)]).skip(offset).limit(limit).to_list()
         return items, total

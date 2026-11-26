@@ -96,3 +96,13 @@ playwright/.auth/
 *.onnx
 *.pt
 *.pth
+
+# Private audio, transcripts and local ASR model caches
+/audio_storage/
+/backend/audio_storage/
+/model_cache/
+/backend/model_cache/
+asr_models/
+*.wav
+*.mp3
+*.m4a

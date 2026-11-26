@@ -66,6 +66,7 @@ class AnalysisResult(BaseModel):
 
 
 class AnalysisResponse(BaseModel):
+    transcription_id: str | None = None
     provider: str | None = None
     model: str | None = None
     analysis_id: str

@@ -14,6 +14,9 @@ def mongo():
     database = SimpleNamespace(
         command=AsyncMock(return_value={"ok": 1}),
         workspaces=SimpleNamespace(create_index=AsyncMock()),
+        knowledge_bases=SimpleNamespace(create_index=AsyncMock()),
+        knowledge_documents=SimpleNamespace(create_index=AsyncMock()),
+        transcriptions=SimpleNamespace(create_index=AsyncMock()),
         analysis_results=SimpleNamespace(create_index=AsyncMock()),
         analyses=SimpleNamespace(create_index=AsyncMock()),
         files=SimpleNamespace(create_index=AsyncMock()),

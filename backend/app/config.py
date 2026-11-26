@@ -15,6 +15,18 @@ class Settings(BaseSettings):
     mongodb_database: str = Field(default="callscribe", min_length=1)
     mongodb_timeout_ms: int = Field(default=5000, ge=100, le=60000)
     storage_root: Path = Path("storage")
+    transcription_storage_root: Path = Path("audio_storage")
+    asr_model_cache: Path = Path("model_cache/whisper")
+    asr_model: Literal["base", "small"] = "base"
+    asr_language: Literal["ru", "en", "de", "fr", "es", "it", "pt", "uk", "auto"] = "ru"
+    asr_cpu_threads: int = Field(default=4, ge=1, le=16)
+    asr_timeout_seconds: float = Field(default=1800, ge=1, le=14400)
+    asr_max_attempts: int = Field(default=2, ge=1, le=3)
+    asr_max_active_per_user: int = Field(default=2, ge=1, le=10)
+    max_audio_upload_bytes: int = Field(default=50 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024)
+    max_audio_duration_seconds: float = Field(default=7200, ge=1, le=14400)
+    asr_max_text_chars: int = Field(default=500000, ge=1000, le=1000000)
+    asr_max_segments: int = Field(default=10000, ge=1, le=20000)
     knowledge_storage_root: Path = Path("knowledge_storage")
     qdrant_url: str = "http://qdrant:6333"
     qdrant_collection: str = Field(default="knowledge_documents_v1", pattern=r"^[a-zA-Z0-9_-]{1,100}$")

@@ -26,6 +26,8 @@ dependencies = [
     "langfuse==5.2.0",
     "langgraph==1.2.24",
     "mcp==2.3.0",
+    "faster-whisper==1.2.1",
+    "av==16.1.0",  # faster-whisper uses metadata_errors, removed in PyAV 19.
 ]
 
 [project.optional-dependencies]

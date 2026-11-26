@@ -10,6 +10,7 @@ export interface DialogueResult { dialogue_id: string; category: Category; expla
 export interface AnalysisResultsPage extends Page<DialogueResult> { summary: AnalysisSummary | null }
 
 export interface Analysis {
+  transcription_id?: string | null;
   analysis_id: string; workspace_id: string; file_id: string; file_name: string;
   status: 'queued' | 'running' | 'succeeded' | 'failed'; progress: number;
   created_at: string; started_at: string | null; finished_at: string | null;

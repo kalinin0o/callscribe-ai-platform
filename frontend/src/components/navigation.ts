@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-export type Section = 'overview' | 'analytics' | 'knowledge' | 'agent' | 'workspaces';
+export type Section = 'overview' | 'analytics' | 'knowledge' | 'agent' | 'transcription' | 'workspaces';
 export function route(path: string): { section: Section; workspace?: string } {
-  const match = /^\/workspaces\/([^/]+)(?:\/(overview|analytics|knowledge|agent))?$/.exec(path);
+  const match = /^\/workspaces\/([^/]+)(?:\/(overview|analytics|knowledge|agent|transcription))?$/.exec(path);
   if (match) return { workspace: match[1], section: (match[2] || 'analytics') as Section };
   const section = path.split('/')[2];
-  return { section: ['analytics', 'knowledge', 'agent', 'workspaces'].includes(section) ? section as Section : 'overview' };
+  return { section: ['analytics', 'knowledge', 'agent', 'transcription', 'workspaces'].includes(section) ? section as Section : 'overview' };
 }
 export function sectionPath(section: Section, workspace?: string): string {
   if (section === 'workspaces') return '/app/workspaces';

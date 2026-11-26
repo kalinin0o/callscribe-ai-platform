@@ -5,7 +5,7 @@ import { ApiError } from '../api/client';
 import type { Session } from '../api/auth';
 import { Brand, Icon } from './ui';
 import { navigate, route, sectionPath, type Section } from './navigation';
-const sections: {id:Section;label:string}[] = [{id:'overview',label:'Обзор'},{id:'analytics',label:'Анализ диалогов'},{id:'knowledge',label:'Базы знаний'},{id:'agent',label:'AI-агент'},{id:'workspaces',label:'Рабочие пространства'}];
+const sections: {id:Section;label:string}[] = [{id:'overview',label:'Обзор'},{id:'analytics',label:'Анализ диалогов'},{id:'transcription',label:'Транскрибация'},{id:'knowledge',label:'Базы знаний'},{id:'agent',label:'AI-агент'},{id:'workspaces',label:'Рабочие пространства'}];
 export function PlatformShell({path,session,error,logoutBusy,onLogout,onUnauthorized,children}:{path:string;session:Session;error:string;logoutBusy:boolean;onLogout:()=>void;onUnauthorized:()=>void;children:(workspaces:Workspace[],workspace:string|undefined,ready:boolean)=>ReactNode}) {
   const current=route(path);
   const [opened,setOpened]=useState(false);

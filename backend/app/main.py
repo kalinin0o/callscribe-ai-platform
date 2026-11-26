@@ -26,6 +26,9 @@ from app.modules.knowledge.router import router as knowledge_router
 from app.modules.knowledge.repository import KnowledgeRepository
 from app.modules.knowledge.index_repository import IndexRepository
 
+from app.modules.transcription.repository import TranscriptionRepository
+from app.modules.transcription.router import router as transcription_router
+
 logger = logging.getLogger(__name__)
 
 
@@ -53,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await AnalysisRepository(database).ensure_indexes()
             await KnowledgeRepository(database).ensure_indexes()
             await IndexRepository(database).ensure_indexes()
+            await TranscriptionRepository(database).ensure_indexes()
             app.state.database = database
             async with AsyncExitStack() as resources:
                 if config.mcp_enabled:
@@ -73,7 +77,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         gateway=ClosedMCP(config,authenticate_mcp,lambda:get_service(Request({"type":"http","app":app})))
         app.state.mcp_gateway=gateway
         app.mount("/internal",gateway)
-    app.add_middleware(UploadLimitMiddleware, max_bytes=config.max_upload_bytes + 65536)
+    app.add_middleware(UploadLimitMiddleware, max_bytes=config.max_upload_bytes + 65536, audio_max_bytes=config.max_audio_upload_bytes + 65536)
 
     @app.middleware("http")
     async def protect_requests(request: Request, call_next):
@@ -107,6 +111,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(analysis_router)
     app.include_router(llm_router)
     app.include_router(knowledge_router)
+    app.include_router(transcription_router)
 
     @app.get("/health", response_model=HealthResponse)
     async def health(request: Request):

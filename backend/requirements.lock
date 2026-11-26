@@ -140,3 +140,14 @@ pywin32==312; sys_platform == "win32"
 referencing==0.37.0
 rpds-py==2026.9.1
 sse-starlette==3.7.1
+
+# CPU ASR (no CUDA/PyTorch dependency)
+faster-whisper==1.2.1
+av==16.1.0
+ctranslate2==4.9.1
+huggingface-hub==2.5.0
+onnxruntime==1.32.0
+tokenizers==0.23.3
+filelock==4.3.1
+hf-xet==1.8.0
+flatbuffers==25.12.19

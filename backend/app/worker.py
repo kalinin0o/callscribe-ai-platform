@@ -114,7 +114,7 @@ class AnalysisWorker:
                 pass
 
 
-async def run_workers(stop, analytics, knowledge):
+async def run_workers(stop, analytics, knowledge, *additional):
     # One bounded consumer per module in the same process; indexing never stalls analytics.
     async def consume(worker):
         while not stop.is_set():
@@ -128,7 +128,7 @@ async def run_workers(stop, analytics, knowledge):
                 await asyncio.wait_for(stop.wait(), analytics.settings.worker_poll_seconds)
             except TimeoutError:
                 pass
-    tasks = [asyncio.create_task(consume(worker)) for worker in (analytics, knowledge)]
+    tasks = [asyncio.create_task(consume(worker)) for worker in (analytics, knowledge, *additional)]
     try:
         await asyncio.gather(*tasks)
     finally:
@@ -153,9 +153,12 @@ async def main(healthcheck=False):
         await worker.repository.ensure_indexes()
         knowledge = KnowledgeIndexWorker(database, settings)
         await knowledge.repository.ensure_indexes()
+        from app.modules.transcription.worker import TranscriptionWorker
+        transcription = TranscriptionWorker(database, settings)
+        await transcription.repository.ensure_indexes()
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
-        runner = asyncio.create_task(run_workers(stop, worker, knowledge))
+        runner = asyncio.create_task(run_workers(stop, worker, knowledge, transcription))
 
         def shutdown(*_):
             loop.call_soon_threadsafe(stop.set)
