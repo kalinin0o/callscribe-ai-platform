@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "evaluator_version": "eval-v1",
+  "started_at": "2026-11-26T09:58:41.547614+00:00",
+  "finished_at": "2026-11-26T09:58:41.547614+00:00",
+  "mode": "retrieval-only",
+  "dataset_version": "oilon-v1",
+  "retrieval_config": {
+    "implementation": "retrieval-v2",
+    "top_k": 5,
+    "candidates": 50,
+    "timeout_seconds": 50.0
+  },
+  "models": {
+    "llm": null,
+    "configured_llm": "qwen2.5:7b",
+    "embedding": "mxbai-embed-large"
+  },
+  "rag_config": {
+    "context_chars": 6000,
+    "num_ctx": 8192,
+    "output_tokens": 768,
+    "temperature": 0,
+    "prompt_version": "knowledge-rag-v1",
+    "timeout_seconds": 90.0,
+    "request_timeout_seconds": 150.0
+  },
+  "versions": {
+    "langchain-core": "1.8.5",
+    "langchain-ollama": "1.2.0",
+    "ollama": "0.6.3",
+    "qdrant-client": "1.20.0"
+  },
+  "results": [
+    {
+      "id": "kp250-burner-power",
+      "question": "Какая мощность у горелки Oilon KP-250 T?",
+      "expected_answer": "650–3200 кВт",
+      "reviewed": true,
+      "annotation_note": "Таблица на физической странице 7 (печатная 4), подтверждена предыдущей диагностикой.",
+      "error": null,
+      "retrieval": {
+        "eligible": true,
+        "hit_at_5": 1,
+        "recall_at_5": 1,
+        "reciprocal_rank_at_5": 1.0,
+        "relevant_chunks_at_5": 1,
+        "first_relevant_rank": 1,
+        "completed": true
+      },
+      "retrieved_sources": [
+        {
+          "document_key": "oilon-kp-250-280-t-manual",
+          "filename": "manual.pdf",
+          "page_number": 7,
+          "score": 0.8
+        }
+      ],
+      "answer_evaluation": null
+    },
+    {
+      "id": "kp280-burner-power",
+      "question": "Какая мощность у горелки Oilon KP-280 T?",
+      "expected_answer": "900–3500 кВт",
+      "reviewed": true,
+      "annotation_note": "Та же подтверждённая таблица на физической странице 7.",
+      "error": null,
+      "retrieval": {
+        "eligible": true,
+        "hit_at_5": 1,
+        "recall_at_5": 1,
+        "reciprocal_rank_at_5": 1.0,
+        "relevant_chunks_at_5": 1,
+        "first_relevant_rank": 1,
+        "completed": true
+      },
+      "retrieved_sources": [
+        {
+          "document_key": "oilon-kp-250-280-t-manual",
+          "filename": "manual.pdf",
+          "page_number": 7,
+          "score": 0.8
+        }
+      ],
+      "answer_evaluation": null
+    },
+    {
+      "id": "kp250-fuel",
+      "question": "Какое топливо использует горелка Oilon KP-250 T?",
+      "expected_answer": "Лёгкое дизельное топливо",
+      "reviewed": false,
+      "annotation_note": "Ответ предоставлен пользователем. Страница не проверена; исключить из подтверждённых source/retrieval-метрик до ручной разметки.",
+      "error": null,
+      "retrieval": {
+        "eligible": false,
+        "hit_at_5": null,
+        "recall_at_5": null,
+        "reciprocal_rank_at_5": null,
+        "relevant_chunks_at_5": null,
+        "first_relevant_rank": null,
+        "completed": true
+      },
+      "retrieved_sources": [
+        {
+          "document_key": "oilon-kp-250-280-t-manual",
+          "filename": "manual.pdf",
+          "page_number": 7,
+          "score": 0.8
+        }
+      ],
+      "answer_evaluation": null
+    },
+    {
+      "id": "kp250-motor-power",
+      "question": "Какова мощность электродвигателя горелки Oilon KP-250 T?",
+      "expected_answer": "7,5 кВт",
+      "reviewed": true,
+      "annotation_note": "Мощность двигателя 7,5 кВт в подтверждённой таблице на физической странице 7.",
+      "error": null,
+      "retrieval": {
+        "eligible": true,
+        "hit_at_5": 1,
+        "recall_at_5": 1,
+        "reciprocal_rank_at_5": 1.0,
+        "relevant_chunks_at_5": 1,
+        "first_relevant_rank": 1,
+        "completed": true
+      },
+      "retrieved_sources": [
+        {
+          "document_key": "oilon-kp-250-280-t-manual",
+          "filename": "manual.pdf",
+          "page_number": 7,
+          "score": 0.8
+        }
+      ],
+      "answer_evaluation": null
+    },
+    {
+      "id": "kp250-missing-mac",
+      "question": "Какой MAC-адрес сетевого интерфейса горелки Oilon KP-250 T указан в инструкции?",
+      "expected_answer": "Информация не найдена в предоставленных источниках.",
+      "reviewed": false,
+      "annotation_note": "Кандидат негативного контроля. Отсутствие этого параметра во всём корпусе требует ручного подтверждения; результат пока предварительный.",
+      "error": null,
+      "retrieval": {
+        "eligible": false,
+        "hit_at_5": null,
+        "recall_at_5": null,
+        "reciprocal_rank_at_5": null,
+        "relevant_chunks_at_5": null,
+        "first_relevant_rank": null,
+        "completed": true
+      },
+      "retrieved_sources": [
+        {
+          "document_key": "oilon-kp-250-280-t-manual",
+          "filename": "manual.pdf",
+          "page_number": 7,
+          "score": 0.8
+        }
+      ],
+      "answer_evaluation": null
+    }
+  ],
+  "metrics": {
+    "questions": 5,
+    "errors": 0,
+    "retrieval_labeled_questions": 3,
+    "hit_at_5": 1,
+    "recall_at_5": 1,
+    "mrr_at_5": 1.0,
+    "relevant_chunks_at_5": 3,
+    "mean_first_relevant_rank_on_hits": 1,
+    "answer_checks": 0,
+    "answer_check_passes": 0,
+    "reviewed_answer_checks": 0,
+    "reviewed_answer_check_pass_rate": null
+  },
+  "limitations": [
+    "Один релевантный источник = стабильный документ + физическая страница PDF (1-based). Не все релевантные страницы размечены.",
+    "Hit@5 и Recall@5 совпадают для одного gold-источника; MRR ограничен top-5. Ошибки retrieval учитываются как промахи.",
+    "Средняя первая позиция считается только среди попаданий; количество релевантных чанков не является recall всех чанков.",
+    "Непроверенные вопросы и источники без страницы исключены из подтверждённых retrieval-метрик; answer checks для них предварительные.",
+    "Совпадение значений, единиц и источников не доказывает фактическую правильность или entailment. Правила параметров эвристические.",
+    "Отказ при отсутствии параметра требует ручной проверки всего корпуса. Малый набор не характеризует все 19 документов."
+  ],
+  "example": "Synthetic fake retrieval only. Not a measurement of the real document corpus.",
+  "dataset_sha256": "41554d21152664651cb930dfb185cc6270d74ad1a6f4d7817ae85fcfad14e4d8",
+  "documents": {
+    "oilon-kp-250-280-t-manual": {
+      "filename": "manual.pdf",
+      "sha256": "504d25c4cf3f4afa786742cdcfe11696c92e3433dcb481c0e8f2fc4638ea5d64",
+      "checksum_pinned": true,
+      "index_model": "mxbai-embed-large",
+      "index_collection": "collection",
+      "index_generation_fingerprint": "e661f4c935e8a5a83349afb5e347695c2e972e967b50efcd618f93b0b7b4c24b"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+[project]
+name = "callscribe-backend"
+version = "0.2.0"
+description = "CallScribe 2.0 backend scaffold"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.165.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.3",
+    "pymongo==4.20.1",
+    "uvicorn==0.54.0",
+    "argon2-cffi==25.1.0",
+    "email-validator==2.4.0",
+    "openpyxl==3.1.5",
+    "python-multipart==0.0.34",
+    "defusedxml==0.7.1",
+    "openai==3.59.0",
+    "google-genai==3.6.1",
+    "ollama==0.6.3",
+    "llama-index-core==0.14.26",
+    "llama-index-readers-file==0.8.0",
+    "qdrant-client==1.20.0",
+    "docx2txt==0.9",
+    "langchain-core==1.8.5",
+    "langchain-ollama==1.2.0",
+    "langfuse==5.2.0",
+    "langgraph==1.2.24",
+    "mcp==2.3.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "httpx2==2.16.2"]
+
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+"app.modules.knowledge.evaluation" = ["*.json"]

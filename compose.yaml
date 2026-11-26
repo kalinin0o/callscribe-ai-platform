@@ -1,0 +1,147 @@
+name: callscribe-2
+services:
+  mongodb:
+    image: mongo:8.0.16
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME:-callscribe}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Copy .env.example to .env}
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27018}:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --username \"$$MONGO_INITDB_ROOT_USERNAME\" --password \"$$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval 'quit(db.adminCommand({ping:1}).ok ? 0 : 1)'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  backend:
+    build: ./backend
+    volumes:
+      - file_storage:/app/storage
+      - ./knowledge_storage:/app/knowledge_storage
+      - ./evaluation_reports:/app/evaluation_reports
+    environment: &backend_environment
+      LLM_PROVIDER_MOCK: ${LLM_PROVIDER_MOCK:-true}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMENI_API_KEY: ${GEMENI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-180}
+      OLLAMA_DISCOVERY_TIMEOUT_SECONDS: ${OLLAMA_DISCOVERY_TIMEOUT_SECONDS:-5}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-8192}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-1}
+      WORKER_LEASE_SECONDS: ${WORKER_LEASE_SECONDS:-30}
+      WORKER_HEARTBEAT_SECONDS: ${WORKER_HEARTBEAT_SECONDS:-5}
+      ANALYSIS_MAX_ACTIVE_PER_USER: ${ANALYSIS_MAX_ACTIVE_PER_USER:-3}
+      ANALYSIS_MAX_DIALOGUES: ${ANALYSIS_MAX_DIALOGUES:-10000}
+      ANALYSIS_MAX_INPUT_BYTES: ${ANALYSIS_MAX_INPUT_BYTES:-20000000}
+      ANALYSIS_MAX_DIALOGUE_BYTES: ${ANALYSIS_MAX_DIALOGUE_BYTES:-500000}
+      ANALYSIS_RECOVERY_GRACE_SECONDS: ${ANALYSIS_RECOVERY_GRACE_SECONDS:-3600}
+      ANALYSIS_TIMEOUT_SECONDS: ${ANALYSIS_TIMEOUT_SECONDS:-120}
+      MONGODB_URI: mongodb://${MONGO_USERNAME:-callscribe}:${MONGO_PASSWORD:?Copy .env.example to .env}@mongodb:27017/?authSource=admin
+      MONGODB_DATABASE: ${MONGO_DATABASE:-callscribe}
+      STORAGE_ROOT: /app/storage
+      KNOWLEDGE_STORAGE_ROOT: /app/knowledge_storage
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-knowledge_documents_v1}
+      QDRANT_TIMEOUT_SECONDS: ${QDRANT_TIMEOUT_SECONDS:-10}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-mxbai-embed-large}
+      EMBEDDING_TIMEOUT_SECONDS: ${EMBEDDING_TIMEOUT_SECONDS:-180}
+      LANGFUSE_ENABLED: ${LANGFUSE_ENABLED:-false}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_TIMEOUT_SECONDS: ${LANGFUSE_TIMEOUT_SECONDS:-2}
+      MCP_ENABLED: ${MCP_ENABLED:-false}
+      AGENT_TOOL_TRANSPORT: ${AGENT_TOOL_TRANSPORT:-direct}
+      MCP_TIMEOUT_SECONDS: ${MCP_TIMEOUT_SECONDS:-55}
+      MCP_MAX_RESULT_BYTES: ${MCP_MAX_RESULT_BYTES:-262144}
+      AGENT_REQUEST_TIMEOUT_SECONDS: ${AGENT_REQUEST_TIMEOUT_SECONDS:-300}
+      AGENT_TOOL_TIMEOUT_SECONDS: ${AGENT_TOOL_TIMEOUT_SECONDS:-50}
+      AGENT_LLM_TIMEOUT_SECONDS: ${AGENT_LLM_TIMEOUT_SECONDS:-60}
+      RAG_MODEL: ${RAG_MODEL:-qwen2.5:7b}
+      RAG_TIMEOUT_SECONDS: ${RAG_TIMEOUT_SECONDS:-90}
+      RAG_REQUEST_TIMEOUT_SECONDS: ${RAG_REQUEST_TIMEOUT_SECONDS:-150}
+      RAG_MAX_CONTEXT_CHARS: ${RAG_MAX_CONTEXT_CHARS:-6000}
+      RAG_MAX_OUTPUT_TOKENS: ${RAG_MAX_OUTPUT_TOKENS:-768}
+      KNOWLEDGE_SEARCH_CANDIDATES: ${KNOWLEDGE_SEARCH_CANDIDATES:-50}
+      KNOWLEDGE_SEARCH_TIMEOUT_SECONDS: ${KNOWLEDGE_SEARCH_TIMEOUT_SECONDS:-50}
+      KNOWLEDGE_INDEX_TIMEOUT_SECONDS: ${KNOWLEDGE_INDEX_TIMEOUT_SECONDS:-3600}
+      KNOWLEDGE_MAX_TEXT_CHARS: ${KNOWLEDGE_MAX_TEXT_CHARS:-2000000}
+      KNOWLEDGE_MAX_CHUNKS: ${KNOWLEDGE_MAX_CHUNKS:-10000}
+      KNOWLEDGE_CHUNK_SIZE: ${KNOWLEDGE_CHUNK_SIZE:-512}
+      KNOWLEDGE_CHUNK_OVERLAP: ${KNOWLEDGE_CHUNK_OVERLAP:-64}
+      KNOWLEDGE_EMBEDDING_BATCH_SIZE: ${KNOWLEDGE_EMBEDDING_BATCH_SIZE:-8}
+      MAX_KNOWLEDGE_UNPACKED_BYTES: ${MAX_KNOWLEDGE_UNPACKED_BYTES:-67108864}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-10485760}
+      MAX_EXCEL_ROWS: ${MAX_EXCEL_ROWS:-10000}
+      MAX_XLSX_UNPACKED_BYTES: ${MAX_XLSX_UNPACKED_BYTES:-67108864}
+      MONGODB_TIMEOUT_MS: ${MONGODB_TIMEOUT_MS:-5000}
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-callscribe_session}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      SESSION_COOKIE_SAMESITE: ${SESSION_COOKIE_SAMESITE:-lax}
+      SESSION_LIFETIME_SECONDS: ${SESSION_LIFETIME_SECONDS:-86400}
+      CSRF_ALLOWED_ORIGINS: '${CSRF_ALLOWED_ORIGINS:-["http://127.0.0.1:5174","http://localhost:5174"]}'
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8001}:8000"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  worker:
+    build: ./backend
+    volumes:
+      - file_storage:/app/storage
+      - ./knowledge_storage:/app/knowledge_storage:ro
+    command: ["python", "-m", "app.worker"]
+    environment: *backend_environment
+    restart: unless-stopped
+    stop_grace_period: 15s
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.worker", "--healthcheck"]
+      interval: 10s
+      timeout: 8s
+      retries: 6
+      start_period: 10s
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+    # Internal Docker network only: no host ports.
+    ports:
+    - "127.0.0.1:6333:6333"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5174}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+volumes:
+  mongo_data:
+  file_storage:
+  knowledge_storage:
+  qdrant_data:

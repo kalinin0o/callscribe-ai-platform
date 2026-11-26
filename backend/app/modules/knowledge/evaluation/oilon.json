@@ -1,0 +1,76 @@
+{
+  "version": "oilon-v1",
+  "page_convention": "physical_pdf_1_based",
+  "cases": [
+    {
+      "expected_document_id": "oilon-kp-250-280-t-manual",
+      "should_abstain": false,
+      "id": "kp250-burner-power",
+      "question": "Какая мощность у горелки Oilon KP-250 T?",
+      "expected_answer": "650–3200 кВт",
+      "expected_page": 7,
+      "expected_terms": [
+        "650–3200 кВт"
+      ],
+      "parameter": "burner_power",
+      "reviewed": true,
+      "annotation_note": "Таблица на физической странице 7 (печатная 4), подтверждена предыдущей диагностикой."
+    },
+    {
+      "expected_document_id": "oilon-kp-250-280-t-manual",
+      "should_abstain": false,
+      "id": "kp280-burner-power",
+      "question": "Какая мощность у горелки Oilon KP-280 T?",
+      "expected_answer": "900–3500 кВт",
+      "expected_page": 7,
+      "expected_terms": [
+        "900–3500 кВт"
+      ],
+      "parameter": "burner_power",
+      "reviewed": true,
+      "annotation_note": "Та же подтверждённая таблица на физической странице 7."
+    },
+    {
+      "expected_document_id": "oilon-kp-250-280-t-manual",
+      "should_abstain": false,
+      "id": "kp250-fuel",
+      "question": "Какое топливо использует горелка Oilon KP-250 T?",
+      "expected_answer": "Лёгкое дизельное топливо",
+      "expected_page": null,
+      "expected_terms": [
+        "легкое",
+        "дизельное",
+        "топливо"
+      ],
+      "parameter": "fuel",
+      "reviewed": false,
+      "annotation_note": "Ответ предоставлен пользователем. Страница не проверена; исключить из подтверждённых source/retrieval-метрик до ручной разметки."
+    },
+    {
+      "expected_document_id": "oilon-kp-250-280-t-manual",
+      "should_abstain": false,
+      "id": "kp250-motor-power",
+      "question": "Какова мощность электродвигателя горелки Oilon KP-250 T?",
+      "expected_answer": "7,5 кВт",
+      "expected_page": 7,
+      "expected_terms": [
+        "7,5 кВт"
+      ],
+      "parameter": "motor_power",
+      "reviewed": true,
+      "annotation_note": "Мощность двигателя 7,5 кВт в подтверждённой таблице на физической странице 7."
+    },
+    {
+      "id": "kp250-missing-mac",
+      "question": "Какой MAC-адрес сетевого интерфейса горелки Oilon KP-250 T указан в инструкции?",
+      "expected_answer": "Информация не найдена в предоставленных источниках.",
+      "expected_document_id": null,
+      "expected_page": null,
+      "expected_terms": [],
+      "should_abstain": true,
+      "parameter": "missing",
+      "reviewed": false,
+      "annotation_note": "Кандидат негативного контроля. Отсутствие этого параметра во всём корпусе требует ручного подтверждения; результат пока предварительный."
+    }
+  ]
+}
